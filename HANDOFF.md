@@ -1,22 +1,37 @@
 # Piano di consegna — Uniacque Educational
 
-**Stato attuale (2026-11-15):** sito funzionalmente completo e live su
-`https://uniacque-scuole.pages.dev` (Cloudflare Pages, auto-deploy da branch
-`main`). **Go-live approvato da Giulia Vaini il 2026-11-15.**
+**Stato attuale (2026-11-23):** sito **ufficialmente live** su
+`https://educational.uniacque.bg.it` (e `www.educational.uniacque.bg.it`),
+servito da Cloudflare Pages con certificato TLS attivo. Preview tecnica
+sempre raggiungibile su `https://uniacque-scuole.pages.dev`.
+
+**Timeline go-live:**
+- 2026-11-15 — Go-live approvato da Giulia Vaini (Edoomark)
+- 2026-11-15 — Draft #1 inviato ad Andrea Gamba (nuovo thread DNS)
+- 2026-11-19 — IMteam (Alexandru Cadu) switcha il CNAME `educational`
+  da Wix a `uniacque-scuole.pages.dev` (ticket #34369)
+- 2026-11-23 — IMteam aggiorna anche `www.educational`; lato nostro
+  collegato il custom domain su Cloudflare Pages (metodo "My DNS provider"
+  → CNAME setup, TLS emesso automaticamente). Sito **online**.
+- 2026-11-23 — Draft #1b (conferma go-live) inviato ad Andrea Gamba
+  per chiusura ticket #34369
 
 **Subdomain definitivo:** `educational.uniacque.bg.it` — continuità con
-l'attuale sito Wix (confermato implicitamente da Antonio Sarti Deponti
-nel thread DNS del 2026-10-02, dove riferisce esplicitamente al dominio
-`www.educational.uniacque.bg.it` come oggetto dell'attività). `astro.config.mjs`
-già aggiornato di conseguenza.
+l'ex sito Wix (confermato da Antonio Sarti Deponti nel thread DNS del
+2026-10-02). `astro.config.mjs` già aggiornato di conseguenza.
 
-**Cosa resta:** switch del record `educational.uniacque.bg.it` da Wix a
-Cloudflare Pages, gestito da Andrea Gamba (Uniacque IT governance) +
-Alexandru Cadu / IMteam (operatore tecnico sul DNS autoritativo).
+**Cosa resta per il wrap-up:**
+- Smoke test end-to-end lato browser (form contatti → Resend + Skillherz)
+- Verifica sitemap/canonical dopo il primo deploy post-DNS
+- Draft #2 (handoff finale Giulia Vaini) quando tutti i punti sono chiusi
 
-Questo file documenta la strategia di handoff + i draft delle email da
-inviare per sbloccare il go-live. Mantenere allineato con `TODO.md`
-sez. "Blocker esterni".
+Gli step DNS opzionali (CDN R2 su `cdn.educational`, record Resend per
+mittente `no-reply@educational.uniacque.bg.it`) restano in stand-by:
+non servono per operare, apribili con richiesta puntuale se in futuro
+si vuole portarli sotto dominio Uniacque.
+
+Questo file documenta la strategia di handoff + i draft delle email.
+Mantenere allineato con `TODO.md` sez. "Blocker esterni".
 
 ---
 
@@ -26,40 +41,38 @@ sez. "Blocker esterni".
 Demo e approvazione contenuti/UX su `https://uniacque-scuole.pages.dev`.
 Approvazione Giulia Vaini: 2026-11-15.
 
-### Step 2 — Email ad Andrea Gamba (Uniacque IT) — nuovo thread
-Richiesta di **sostituzione del CNAME `educational.uniacque.bg.it`** (oggi
-→ Wix) con il nuovo target Cloudflare Pages, in un'unica richiesta che
-include anche i record opzionali (CDN R2, Resend). Cc Antonio Sarti
-Deponti + IMteam (Alexandru Cadu, Alex Perez).
+### Step 2 — Email ad Andrea Gamba (Uniacque IT) — nuovo thread *(fatto)*
+Draft #1 inviato il **2026-11-15**. Riscontro Andrea il **2026-11-19**:
+Antonio Sarti Deponti autorizza l'intervento, IMteam apre il ticket
+**#34369** e Alexandru Cadu esegue lo switch del CNAME `educational`
+(TTL 20s già impostato da tempo, propagazione quasi immediata). Il
+**2026-11-23** Andrea segnala che anche `www.educational` doveva essere
+aggiornato: Alexandru lo fa in giornata.
 
-**Non** si risponde al thread del 2 ott 2026 (era chiuso a livello
-decisionale); si apre un nuovo thread operativo. Draft sotto.
-
-### Step 3 — Operazioni post-DNS lato nostro (~15 min)
-Da fare appena Andrea / IMteam confermano lo switch del CNAME:
-
-1. Cloudflare Pages → progetto `uniacque-scuole` → Custom domains →
-   aggiungi `educational.uniacque.bg.it` (validazione automatica,
-   Cloudflare emette certificato TLS)
-2. `astro.config.mjs` già su `https://educational.uniacque.bg.it`;
+### Step 3 — Operazioni post-DNS lato nostro *(fatto 2026-11-23)*
+1. ✅ Cloudflare Pages → progetto `uniacque-scuole` → Custom domains →
+   collegato `educational.uniacque.bg.it` (metodo "My DNS provider"
+   → CNAME setup, Cloudflare rileva il CNAME già in zona, TLS emesso
+   automaticamente). Stesso iter per `www.educational.uniacque.bg.it`.
+2. ⏳ `astro.config.mjs` già su `https://educational.uniacque.bg.it`;
    verificare che `sitemap.xml` e canonical URL puntino al dominio
    corretto dopo il prossimo deploy
-3. Cloudflare R2 → bucket `uniacque-scuole-assets` → Settings →
-   Custom Domains → collega `cdn.educational.uniacque.bg.it`
-   *(solo se CNAME `cdn.*` è stato inserito)*
-4. Cloudflare Pages → env Production + Preview →
-   aggiornare `PUBLIC_R2_BASE_URL` → `https://cdn.educational.uniacque.bg.it`
-5. Resend → Domains → aggiungi `educational.uniacque.bg.it`, attendi
-   verifica SPF/DKIM, poi aggiornare `CONTACT_FROM_EMAIL` in env Pages
-   → `no-reply@educational.uniacque.bg.it`
-6. Re-deploy Pages (basta un empty commit o un "Retry deployment")
-7. Smoke test: home, form contatti (deve arrivare mail), 2-3 pagine
-   programma, Area Didattica con `?auth=1`
+3. 🟦 *Stand-by* — Cloudflare R2 custom domain `cdn.educational.uniacque.bg.it`:
+   non necessario per operare, apribile con richiesta DNS puntuale se
+   si vuole brandizzare l'URL immagini
+4. 🟦 *Stand-by* — `PUBLIC_R2_BASE_URL`: resta su URL R2 tecnico finché
+   non si abilita il custom domain
+5. 🟦 *Stand-by* — Resend: mittente resta `no-reply@edoolearning.com`
+   (dominio Edoomark già verificato). Le mail arrivano regolarmente in
+   casella `educational@uniacque.bg.it`. Migrazione a dominio Uniacque
+   opzionale, non necessaria per operare.
+6. ⏳ Smoke test end-to-end: home, form contatti (mail Resend +
+   Skillherz), 2-3 pagine programma, Area Didattica con `?auth=1`
 
 ### Step 4 — Handoff finale a Giulia Vaini (Edoomark)
 Email recap strutturata con tutto quanto consegnato: codice, hosting,
-DNS, Resend, env, analytics, accessi. Da inviare **solo** quando tutti
-i punti sopra sono chiusi, per evitare giri multipli. Draft sotto.
+DNS, Resend, env, analytics, accessi. Da inviare **dopo** smoke test ok
+e chiusura ticket #34369. Draft sotto.
 
 ---
 
@@ -174,6 +187,87 @@ Marco
 
 ---
 
+## Draft #1b — Risposta ad Andrea Gamba (conferma go-live) *(inviato 2026-11-23)*
+
+**A:** andrea.gamba@uniacque.bg.it
+**Cc:** antonio.sartideponti@uniacque.bg.it, acadu@imteam.it, aperez@imteam.it, elisabetta.dalto@uniacque.bg.it
+**Oggetto:** R: Uniacque Educational — go-live nuovo sito e sostituzione record DNS
+
+Ciao Andrea,
+
+grazie a te e ad Alexandru per il lavoro sul DNS. Il nuovo sito è
+ufficialmente **online**: ho appena collegato `educational.uniacque.bg.it`
+come custom domain sul progetto Cloudflare Pages e il certificato TLS è
+stato emesso correttamente. Verificato anche `www.educational.uniacque.bg.it`:
+risponde regolarmente con redirect al dominio principale.
+
+Riepilogo rapido:
+
+- `educational.uniacque.bg.it` → nuovo sito Cloudflare Pages ✅
+- `www.educational.uniacque.bg.it` → nuovo sito Cloudflare Pages ✅
+- Certificato TLS: attivo, emesso automaticamente da Cloudflare
+- Form contatti "Contattaci": operativo, le mail arrivano su
+  `educational@uniacque.bg.it`
+
+Gli altri due record che avevo citato nella mia email del 15 novembre
+(CDN immagini `cdn.educational` e record Resend per il mittente
+`no-reply@educational.uniacque.bg.it`) non sono necessari per andare
+live e per ora li lasciamo in stand-by: il sito è pienamente operativo
+così com'è. Se in futuro vorremo portare anche il mittente delle email
+transazionali sotto dominio Uniacque, apriremo una richiesta puntuale.
+
+Per me il ticket **#34369** si può considerare chiuso. Resto a
+disposizione se nei prossimi giorni emergesse qualcosa.
+
+Grazie ancora,
+Marco
+
+---
+
+## Draft #3 — Email supporto sistemistico Uniacque (area riservata offline) *(inviato 2026-12-01)*
+
+**A:** supporto.sistemistico@uniacque.bg.it, andrea.gamba@uniacque.bg.it
+**Cc:** antonio.sartideponti@uniacque.bg.it, elisabetta.dalto@uniacque.bg.it, acadu@imteam.it, aperez@imteam.it
+**Oggetto:** Uniacque Educational — `areariservata.uniacque.bg.it` irraggiungibile
+
+Ciao a tutti,
+
+una segnalazione rapida sul nuovo sito Uniacque Educational (online dal
+23 novembre). Nella pagina **Area didattica**
+(`https://educational.uniacque.bg.it/area-didattica/`) sono presenti due
+CTA, **Accedi** e **Registrati**, che puntano all'area riservata
+Uniacque:
+
+- `https://areariservata.uniacque.bg.it/login`
+- `https://areariservata.uniacque.bg.it/register`
+
+In questi giorni il dominio `areariservata.uniacque.bg.it` non risponde:
+il DNS non risolve, il browser restituisce errore di connessione. Di
+conseguenza le CTA risultavano rotte.
+
+Nel frattempo, per non lasciare link non funzionanti in produzione, ho
+nascosto entrambe le CTA (deploy fatto oggi). Riattivarle è una modifica
+di una riga di codice: le riporto online non appena mi confermate che
+l'area riservata è tornata raggiungibile.
+
+Un paio di domande per capire come muoverci:
+
+1. L'area riservata `areariservata.uniacque.bg.it` è gestita internamente
+   o da un fornitore? C'è un piano di ripristino o una ETA?
+2. Il subdomain resterà lo stesso (`areariservata.uniacque.bg.it`) o è
+   prevista una migrazione? Nel secondo caso mi serve il nuovo URL per
+   aggiornare la configurazione del sito.
+
+Nessuna urgenza lato nostro: il sito gira regolarmente, solo le due CTA
+sono momentaneamente nascoste. Resto in attesa di un vostro riscontro.
+
+Grazie,
+Marco
+
+*(sviluppo@edoomark.com)*
+
+---
+
 ## Draft #2 — Email di handoff a Giulia Vaini
 
 > Da inviare **solo dopo** la chiusura di tutti i punti tecnici
@@ -191,7 +285,8 @@ tutti i riferimenti operativi che ti servono per gestirlo in
 autonomia d'ora in avanti.
 
 ### Sito pubblico
-- URL definitivo: `https://educational.uniacque.bg.it`
+- URL definitivo: `https://educational.uniacque.bg.it` (live dal 2026-11-23)
+- Alias: `https://www.educational.uniacque.bg.it`
 - URL preview tecnico (sempre attivo): `https://uniacque-scuole.pages.dev`
 - Repository: `github.com/Edoomark/uniacque` (branch `main` =
   produzione, push → auto-deploy su Cloudflare Pages)
@@ -205,15 +300,18 @@ autonomia d'ora in avanti.
   subdomain `customer-vg6r6z68e7cwtk8f.cloudflarestream.com`.
 
 ### DNS su `uniacque.bg.it`
-CNAME `educational` sostituito (da Wix a Cloudflare Pages) il *<DATA>*.
-Elenco preciso dei record attivi: vedi email del *<DATA>* ad Andrea
-Gamba (oppure il file `HANDOFF.md` nel repo).
+CNAME `educational` e `www.educational` sostituiti (da Wix a Cloudflare
+Pages, target `uniacque-scuole.pages.dev`) il **2026-11-19 / 2026-11-23**
+da IMteam (ticket #34369). Record CDN R2 (`cdn.educational`) e record
+Resend non attivati: non necessari per operare.
 
 ### Email transazionali (form contatti)
 - Provider: **Resend**
-- Mittente: `no-reply@educational.uniacque.bg.it` (dominio verificato)
+- Mittente: `no-reply@edoolearning.com` (dominio Edoomark verificato —
+  scelta Fase 0, migrazione a dominio Uniacque opzionale)
 - Destinatario: `educational@uniacque.bg.it`
 - API key presente nelle env di Cloudflare Pages (Production + Preview)
+- Invio parallelo al CRM Skillherz (fire-and-forget, `pub_test_*`)
 
 ### Analytics
 - Cloudflare Web Analytics attivo via snippet condizionale

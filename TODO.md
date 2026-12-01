@@ -1,35 +1,77 @@
 # TODO — Uniacque Scuole
 
-Stato: sito in produzione su `uniacque-scuole.pages.dev`, redesign grafico
-completato e deployato (commit `ac61a4f`), captcha rimosso, accessibilità
-di base coperta. Rimangono bloccanti esterni (DNS Uniacque, asset grafici
-cliente) e task post-lancio.
+Stato: **sito live su `https://educational.uniacque.bg.it`** (go-live
+2026-11-23), redesign grafico completato e deployato (commit `ac61a4f`),
+captcha rimosso, accessibilità di base coperta. Rimangono wrap-up
+post-lancio (smoke test, handoff Giulia) e task opzionali.
 
-> **2026-11-17** — Nessuna risposta ricevuta dal team Uniacque (Andrea Gamba /
-> Antonio Sarti Deponti / IMteam) sulla messa online del sito dopo l'invio
-> del draft #1 di `HANDOFF.md`. Sequenza DNS + custom domain Pages ancora
-> ferma in attesa di riscontro.
+> **2026-11-23** — Go-live completato. IMteam ha switchato CNAME
+> `educational` + `www.educational` (ticket #34369); custom domain
+> collegato su Cloudflare Pages, TLS attivo. Draft #1b di risposta ad
+> Andrea Gamba preparato in `HANDOFF.md`.
+>
+> **2026-12-01** — Giulia Vaini segnala CTA Accedi/Registrati rotte su
+> `/area-didattica/`. Verificato: `areariservata.uniacque.bg.it` non
+> risolve (DNS KO). CTA nascoste sitewide via flag `auth.enabled=false`
+> in `src/data/site.ts` (commit `5c9d4db`). Draft #3 inviato a
+> `supporto.sistemistico@uniacque.bg.it` + Andrea Gamba in cc al gruppo
+> IT. Attesa riscontro.
 
 ---
 
-## 🔴 Blocker esterni (in attesa di terzi)
+## 🔴 Area riservata Uniacque offline (dal 2026-12-01)
 
-- [ ] **DNS `uniacque.bg.it`** — Opzione 3 (record puntuali). Subdomain
-      definitivo = `educational.uniacque.bg.it` (continuità con Wix attuale).
-      Piano di consegna + draft email in [`HANDOFF.md`](./HANDOFF.md).
-      Sequenza:
-  1. Email ad **Andrea Gamba** cc Antonio Sarti Deponti + Alexandru Cadu +
-     Alex Perez (IMteam) → sostituzione CNAME `educational` (da Wix a
-     Cloudflare Pages) + record opzionali R2/Resend — draft #1 in `HANDOFF.md`
-  2. Post-DNS: 15 min di config lato Pages/R2/Resend
-     — checklist in `HANDOFF.md` Step 3
-  3. Email di handoff finale a **Giulia Vaini** — draft #2 in `HANDOFF.md`
+Blocca la riabilitazione delle CTA Accedi/Registrati su `/area-didattica/`
+e su tutte le landing programmi (FSL, Educational Center, Sorgente
+Nossana, Water School 2024/25/26). Oggi le CTA sono nascoste via flag,
+il sito è pienamente operativo per il resto.
 
-  Blocca:
-  - Custom domain Cloudflare Pages (ora `*.pages.dev`)
-  - Custom domain R2 (ora `pub-*.r2.dev` diretto)
-  - Verifica dominio Resend per mittente `no-reply@<subdomain>.uniacque.bg.it`
-    (ora mittente provvisorio su `no-reply@edoolearning.com` già verificato)
+**Da fare quando arriva risposta di supporto sistemistico Uniacque:**
+
+- [ ] **Se area riservata ripristinata, subdomain invariato**:
+      flippare `auth.enabled: true` in `src/data/site.ts`, commit, push.
+      Smoke test visivo su `/area-didattica/` + 1-2 landing programmi
+      per confermare che le CTA tornano visibili e che login/register
+      rispondono (200).
+- [ ] **Se area riservata ripristinata su NUOVO subdomain**:
+      aggiornare `PUBLIC_AUTH_LOGIN_URL` e `PUBLIC_AUTH_REGISTER_URL`
+      nelle env Cloudflare Pages (Production + Preview) **e** in `.env`
+      locale + `.env.example`. Poi `auth.enabled: true`, commit, push.
+      Smoke test come sopra.
+- [ ] **Se Uniacque conferma dismissione definitiva dell'area riservata**:
+      decidere con Giulia Vaini se rimuovere permanentemente la sezione
+      `AuthCtaCard` + flag + env vars, oppure sostituire la CTA con un
+      link al form contatti homepage (`/#contatti`).
+- [ ] **Follow-up a Giulia Vaini**: confermarle che la segnalazione è
+      stata girata al team IT Uniacque (mail del 2026-12-01) e che le
+      CTA sono già nascoste in produzione. Da fare appena la prossima
+      sessione inizia, prima di aspettare la risposta Uniacque.
+
+**File toccati dal fix CTA (per orientamento prossima sessione):**
+- `src/data/site.ts` — flag `auth.enabled`
+- `src/components/blocks/AuthCtaCard.astro` — gate sul flag
+- `src/pages/area-didattica.astro` — wrapper condizionato
+- `src/layouts/ProgramLayout.astro` — var `showAuthCard`
+
+---
+
+## 🟡 Wrap-up go-live (in corso)
+
+- [ ] **Smoke test end-to-end** su `https://educational.uniacque.bg.it`:
+      home, form contatti (verifica arrivo mail su `educational@uniacque.bg.it`
+      via Resend + copia su CRM Skillherz), 2-3 pagine programma, Area
+      Didattica con `?auth=1`, 404
+- [ ] **Verifica `sitemap.xml` + canonical URL** puntino a
+      `https://educational.uniacque.bg.it` dopo il prossimo deploy
+- [ ] **Invio Draft #1b** ad Andrea Gamba (conferma go-live + chiusura
+      ticket #34369) — testo pronto in `HANDOFF.md`
+- [ ] **Draft #2 — handoff a Giulia Vaini**: testo in `HANDOFF.md`,
+      inviare a `giulia.vaini@edoomark.com` quando smoke test è ok
+
+---
+
+## 🔴 Blocker esterni residui
+
 - [ ] **Testi finali approvati**: confermare che i draft in `src/content/**/*.md`
       siano definitivi, oppure ricevere i testi ufficiali
 - [ ] **Brand guideline Uniacque**: hex colori esatti + eventuali font ufficiali
@@ -127,11 +169,9 @@ Dettagli operativi nel README + tutorial in conversazione.
       (production branch `main`, auto-deploy on push)
 - [x] Auto-deploy preview branch: `*.uniacque-scuole.pages.dev` per ogni push
       su branch non-main
-- [ ] Quando il DNS Uniacque sarà disponibile:
-  - collegare il custom domain `scuole.uniacque.bg.it` a Pages
-  - `astro.config.mjs` già impostato su quell'URL
-  - aggiornare hostname Stream (il subdomain customer `.cloudflarestream.com`
-    accetta embed di default, nessuna whitelist richiesta se non abilitata)
+- [x] **Custom domain Cloudflare Pages** collegato il 2026-11-23:
+      `educational.uniacque.bg.it` + `www.educational.uniacque.bg.it`,
+      TLS attivo. `astro.config.mjs` già su quell'URL.
 
 ---
 
@@ -167,11 +207,15 @@ Dettagli operativi nel README + tutorial in conversazione.
       redazionale news")
 - [x] **Preview branch su Pages**: già operativo per default (ogni push su
       branch ≠ main genera `<branch>.uniacque-scuole.pages.dev`)
-- [ ] **Pre-golive**: migrazione mittente Resend al dominio Uniacque
-      verificato (`no-reply@scuole.uniacque.bg.it` o simile).
-      Solo aggiornamento env vars in Pages, nessun deploy di codice.
-- [ ] **Custom domain R2** (`cdn.uniacque.bg.it` o `cdn.scuole.*`) appena
-      DNS disponibile — sostituire `PUBLIC_R2_BASE_URL` nelle env Pages
+- [ ] **Opzionale post-golive**: migrazione mittente Resend al dominio
+      Uniacque (`no-reply@educational.uniacque.bg.it`). Richiede 3 record
+      DNS (MX + 2 TXT) + aggiornamento `CONTACT_FROM_EMAIL` in env Pages.
+      Nessun deploy di codice. Stand-by: mittente attuale
+      `no-reply@edoolearning.com` funziona regolarmente.
+- [ ] **Opzionale post-golive**: custom domain R2
+      (`cdn.educational.uniacque.bg.it`) per brandizzare l'URL immagini —
+      richiede CNAME `cdn.educational` + sostituzione `PUBLIC_R2_BASE_URL`
+      nelle env Pages. Stand-by: URL R2 tecnico attuale funziona.
 
 ---
 
