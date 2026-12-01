@@ -22,7 +22,11 @@ export const nav = [
   { label: 'Contattaci', href: '#contatti' },
 ];
 
+// Area riservata Uniacque offline dal 2026-11-30: CTA Accedi/Registrati
+// nascoste finché i tecnici Uniacque non ripristinano areariservata.uniacque.bg.it.
+// Per riattivarle: enabled: true.
 export const auth = {
+  enabled: false,
   login: import.meta.env.PUBLIC_AUTH_LOGIN_URL || '#',
   register: import.meta.env.PUBLIC_AUTH_REGISTER_URL || '#',
 };

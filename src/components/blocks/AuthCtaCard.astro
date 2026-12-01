@@ -1,5 +1,6 @@
 ---
 import CtaPair from './CtaPair.astro';
+import { auth } from '@data/site';
 
 interface Props {
   class?: string;
@@ -8,6 +9,7 @@ interface Props {
 const { class: className = '' } = Astro.props;
 ---
 
+{auth.enabled && (
 <div class={`mx-auto flex max-w-md flex-col items-center gap-5 rounded-card bg-white px-6 py-7 sm:px-8 sm:py-8 shadow-lg ring-1 ring-accent/30 ${className}`}>
   <span
     aria-hidden="true"
@@ -30,3 +32,4 @@ const { class: className = '' } = Astro.props;
   </span>
   <CtaPair class="justify-center" />
 </div>
+)}

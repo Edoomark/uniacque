@@ -3,6 +3,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import Container from '@components/ui/Container.astro';
 import HeroCard from '@components/blocks/HeroCard.astro';
 import AuthCtaCard from '@components/blocks/AuthCtaCard.astro';
+import { auth } from '@data/site';
 import { getEntry, render } from 'astro:content';
 
 const page = await getEntry('pages', 'area-didattica');
@@ -54,9 +55,11 @@ const resources = [
       <article class="relative rounded-card bg-white p-8 sm:p-12 shadow-lg ring-1 ring-accent/30 prose prose-lg max-w-none">
         <p>{intro}</p>
       </article>
-      <div class="mt-6" data-auth-cta>
-        <AuthCtaCard />
-      </div>
+      {auth.enabled && (
+        <div class="mt-6" data-auth-cta>
+          <AuthCtaCard />
+        </div>
+      )}
     </Container>
   </section>
 

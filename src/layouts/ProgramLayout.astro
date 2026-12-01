@@ -7,6 +7,7 @@ import Gallery from '@components/blocks/Gallery.astro';
 import VideoGallery from '@components/blocks/VideoGallery.astro';
 import Container from '@components/ui/Container.astro';
 import Button from '@components/ui/Button.astro';
+import { auth } from '@data/site';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -39,7 +40,8 @@ const illustration = illustrationMap[program.id];
 
 const hasBody = (program.body ?? '').trim().length > 0;
 const hasExtraCtas = ctas.length > 0;
-const hasAuthCta = showAuthCta || hasExtraCtas;
+const showAuthCard = showAuthCta && auth.enabled;
+const hasAuthCta = showAuthCard || hasExtraCtas;
 const hasComeFunziona = Boolean(howItWorks) || infoBoxes.length > 0;
 
 const howItWorksParagraphs = howItWorks
@@ -131,7 +133,7 @@ const emailLinkHtml = contactBlurb && contactEmail
   {hasAuthCta && (
     <section class="pb-10 sm:pb-14 bg-accent-cloud">
       <Container size="lg">
-        {showAuthCta && <AuthCtaCard />}
+        {showAuthCard && <AuthCtaCard />}
         {hasExtraCtas && (
           <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
             {ctas.map((c) => (
