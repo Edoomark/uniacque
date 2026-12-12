@@ -22,11 +22,11 @@ export const nav = [
   { label: 'Contattaci', href: '#contatti' },
 ];
 
-// Area riservata Uniacque offline dal 2026-11-30: CTA Accedi/Registrati
-// nascoste finché i tecnici Uniacque non ripristinano areariservata.uniacque.bg.it.
-// Per riattivarle: enabled: true.
+// Area riservata gestita internamente dal 2026-12-12: form registrazione a
+// `/area-didattica/registrati/` + risorse protette da gate localStorage a
+// `/area-didattica/risorse/` (TTL 90 giorni, utility in src/lib/authGate.ts).
 export const auth = {
-  enabled: false,
-  login: import.meta.env.PUBLIC_AUTH_LOGIN_URL || '#',
-  register: import.meta.env.PUBLIC_AUTH_REGISTER_URL || '#',
+  enabled: true,
+  login: '/area-didattica/risorse',
+  register: '/area-didattica/registrati',
 };

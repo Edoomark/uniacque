@@ -1,0 +1,261 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/ui/Container.astro';
+import HeroCard from '@components/blocks/HeroCard.astro';
+import Button from '@components/ui/Button.astro';
+import { site } from '@data/site';
+import { province } from '@data/province';
+
+const title = 'Registrati — Area didattica Uniacque';
+const description =
+  'Registrati per accedere ai materiali didattici dell\'area riservata Uniacque Educational: schede, laboratori, esperimenti e video delle settimane di Formazione Scuola-Lavoro.';
+---
+
+<BaseLayout title={title} description={description}>
+  <HeroCard
+    title="Registrati per accedere alle risorse"
+    eyebrow="Area didattica"
+    illustration="/illustrations/mc-eolica.png"
+  />
+
+  <section class="py-14 sm:py-20 bg-accent-cloud">
+    <Container size="md">
+      <div class="rounded-card bg-white p-6 sm:p-10 shadow-lg ring-1 ring-accent/30">
+        <p class="text-ink-soft">
+          Compila il modulo per accedere ai materiali didattici. La registrazione
+          è valida 90 giorni, poi va ripetuta. Hai già compilato di recente? Verrai
+          portato direttamente alle risorse.
+        </p>
+
+        <form
+          data-register-form
+          class="mt-8 grid gap-5 text-ink"
+          method="post"
+          action="#"
+        >
+          <input
+            type="text"
+            name="sito_web"
+            tabindex="-1"
+            autocomplete="off"
+            class="hidden"
+            aria-hidden="true"
+          />
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-sm font-medium">Nome <span class="text-red-600">*</span></span>
+              <input
+                type="text"
+                name="nome"
+                required
+                autocomplete="given-name"
+                class="mt-1 w-full rounded-box border border-surface-alt bg-surface px-4 py-3 focus:border-primary focus:outline-none"
+              />
+            </label>
+            <label class="block">
+              <span class="text-sm font-medium">Cognome <span class="text-red-600">*</span></span>
+              <input
+                type="text"
+                name="cognome"
+                required
+                autocomplete="family-name"
+                class="mt-1 w-full rounded-box border border-surface-alt bg-surface px-4 py-3 focus:border-primary focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-sm font-medium">Email <span class="text-red-600">*</span></span>
+              <input
+                type="email"
+                name="email"
+                required
+                autocomplete="email"
+                class="mt-1 w-full rounded-box border border-surface-alt bg-surface px-4 py-3 focus:border-primary focus:outline-none"
+              />
+            </label>
+            <label class="block">
+              <span class="text-sm font-medium">Cellulare <span class="text-red-600">*</span></span>
+              <input
+                type="tel"
+                name="cellulare"
+                required
+                autocomplete="tel"
+                inputmode="tel"
+                pattern="^(\+?39)?\s?3\d{1,2}[\s-]?\d{6,7}$"
+                placeholder="+39 333 1234567"
+                class="mt-1 w-full rounded-box border border-surface-alt bg-surface px-4 py-3 focus:border-primary focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label class="block">
+            <span class="text-sm font-medium">Provincia <span class="text-red-600">*</span></span>
+            <select
+              name="provincia"
+              required
+              class="mt-1 w-full rounded-box border border-surface-alt bg-surface px-4 py-3 focus:border-primary focus:outline-none"
+            >
+              <option value="" disabled selected>Seleziona la tua provincia</option>
+              {province.map((p) => (
+                <option value={p.sigla}>{p.nome} ({p.sigla})</option>
+              ))}
+            </select>
+          </label>
+
+          <fieldset class="rounded-box border border-surface-alt bg-surface/50 p-4">
+            <legend class="px-2 text-sm font-medium">Consensi</legend>
+            <label class="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="consenso_privacy"
+                value="si"
+                required
+                class="mt-1 h-4 w-4 flex-shrink-0 accent-primary"
+              />
+              <span>
+                Ho letto e accettato l'<a href={site.privacyUrl} target="_blank" rel="noopener noreferrer" class="underline">informativa privacy</a>.
+                <span class="text-red-600">*</span>
+              </span>
+            </label>
+
+            <div class="mt-4 text-sm">
+              <p class="font-medium">Ricevere comunicazioni marketing e aggiornamenti didattici? <span class="text-red-600">*</span></p>
+              <div class="mt-2 flex gap-5">
+                <label class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="consenso_marketing"
+                    value="si"
+                    required
+                    class="h-4 w-4 accent-primary"
+                  />
+                  <span>Sì, acconsento</span>
+                </label>
+                <label class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="consenso_marketing"
+                    value="no"
+                    required
+                    class="h-4 w-4 accent-primary"
+                  />
+                  <span>No, non acconsento</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <p class="text-xs text-ink-soft">
+              I campi contrassegnati con <span class="text-red-600">*</span> sono obbligatori.
+            </p>
+            <Button variant="primary" size="md" type="submit">Registrati</Button>
+          </div>
+
+          <p
+            data-register-status
+            class="hidden rounded-box px-4 py-3 text-sm"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </div>
+    </Container>
+  </section>
+</BaseLayout>
+
+<script>
+  import { readGate, writeGate } from '@lib/authGate';
+
+  if (readGate().valid) {
+    window.location.replace('/area-didattica/risorse');
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-register-form]');
+  const status = document.querySelector<HTMLElement>('[data-register-status]');
+  const formStartedAt = Date.now();
+
+  const CRM_ENDPOINT = 'https://skillherz-crm.sviluppo-4bd.workers.dev/v1/submit';
+  const CRM_PUBLIC_KEY = 'pub_test_GnZKqBCAAFHxXNMzcZTO1lOVZZ4FaVzz';
+  const CRM_CONSENT_VERSION = 'v1-modulouniacque';
+
+  function setStatus(kind: 'ok' | 'err', msg: string) {
+    if (!status) return;
+    status.textContent = msg;
+    status.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+    status.classList.add(
+      kind === 'ok' ? 'bg-green-100' : 'bg-red-100',
+      kind === 'ok' ? 'text-green-800' : 'text-red-800',
+    );
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const data = new FormData(form);
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    const honeypot = String(data.get('sito_web') ?? '');
+    if (honeypot) {
+      setStatus('ok', 'Registrazione completata.');
+      return;
+    }
+
+    const nome = String(data.get('nome') ?? '').trim();
+    const cognome = String(data.get('cognome') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const consensoMarketing = String(data.get('consenso_marketing') ?? '');
+
+    try {
+      const url = new URL(window.location.href);
+      const params = url.searchParams;
+
+      const payload = {
+        consenso_versione: CRM_CONSENT_VERSION,
+        consenso_privacy: 'si',
+        consenso_marketing: consensoMarketing === 'si' ? 'si' : 'no',
+        sito_web: honeypot,
+        nome,
+        cognome,
+        'nome e cognome': `${nome} ${cognome}`.trim(),
+        email,
+        cellulare: String(data.get('cellulare') ?? '').trim(),
+        provincia: String(data.get('provincia') ?? ''),
+        campagna: 'Registrazione Area Riservata Uniacque',
+        pagina: url.pathname + url.search,
+        utm_source: params.get('utm_source') ?? '',
+        utm_medium: params.get('utm_medium') ?? '',
+        utm_campaign: params.get('utm_campaign') ?? '',
+        secondi: Math.round((Date.now() - formStartedAt) / 1000),
+      };
+
+      const res = await fetch(CRM_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+          'X-CRM-Key': CRM_PUBLIC_KEY,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        writeGate(email);
+        setStatus('ok', 'Registrazione completata. Ti sto portando alle risorse...');
+        window.location.assign('/area-didattica/risorse');
+        return;
+      }
+
+      console.warn('[Registrazione] HTTP', res.status);
+      setStatus('err', 'Invio non riuscito, riprova tra qualche minuto.');
+    } catch (err) {
+      console.warn('[Registrazione] network error', err);
+      setStatus('err', 'Errore di rete, controlla la connessione e riprova.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+</script>

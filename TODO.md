@@ -16,42 +16,47 @@ post-lancio (smoke test, handoff Giulia) e task opzionali.
 > in `src/data/site.ts` (commit `5c9d4db`). Draft #3 inviato a
 > `supporto.sistemistico@uniacque.bg.it` + Andrea Gamba in cc al gruppo
 > IT. Attesa riscontro.
+>
+> **2026-12-12** — Giulia decide di NON riaccendere l'area Wix: ricreiamo
+> internamente il flusso di registrazione agganciato al CRM Skillherz
+> (in sviluppo). Antonio non coinvolto. Implementato soft gate
+> client-side a 90 giorni: form registrazione a `/area-didattica/registrati/`
+> (7 campi: Nome, Cognome, email, cellulare, provincia dropdown,
+> privacy obbligatorio, marketing sì/no non vincolante — GDPR art. 7.4),
+> pagina risorse protetta a `/area-didattica/risorse/` con placeholder
+> sezioni. Submit a `skillherz-crm.sviluppo-4bd.workers.dev/v1/submit`.
+> Flag `auth.enabled: true` con path interni. Env `PUBLIC_AUTH_*` rimosse.
 
 ---
 
-## 🔴 Area riservata Uniacque offline (dal 2026-12-01)
+## 🟡 Area riservata — lavori aperti
 
-Blocca la riabilitazione delle CTA Accedi/Registrati su `/area-didattica/`
-e su tutte le landing programmi (FSL, Educational Center, Sorgente
-Nossana, Water School 2024/25/26). Oggi le CTA sono nascoste via flag,
-il sito è pienamente operativo per il resto.
+- [ ] **Materiali risorse**: in attesa che la stagista Edoomark scarichi
+      e clusterizzi i contenuti dall'editor Wix (CTA Modifica → "Sezione
+      didattiche pagina"). Al ricevimento: caricare PDF su R2
+      (`uniacque-scuole-assets`), video brevi su R2, video lunghi su
+      Cloudflare Stream. Popolare `src/pages/area-didattica/risorse.astro`
+      sostituendo i placeholder "In caricamento".
+- [ ] **Deduplica CRM**: quando il worker Skillherz CRM espone upsert by
+      email, modificare submit in `src/pages/area-didattica/registrati.astro`
+      (+ eventualmente `src/components/blocks/ContactForm.astro`) per
+      usarlo. Oggi duplicati accettati.
+- [ ] **CRM prod key**: sostituire `pub_test_*` con chiave di produzione
+      Skillherz quando l'app CRM va live (sia `ContactForm.astro` sia
+      `registrati.astro`).
+- [ ] **Email transazionale di benvenuto** (opzionale): se Giulia la
+      richiederà, aggiungere invio Resend post-registrazione via nuova
+      Pages Function `/api/register` o estensione del worker Skillherz.
 
-**Da fare quando arriva risposta di supporto sistemistico Uniacque:**
-
-- [ ] **Se area riservata ripristinata, subdomain invariato**:
-      flippare `auth.enabled: true` in `src/data/site.ts`, commit, push.
-      Smoke test visivo su `/area-didattica/` + 1-2 landing programmi
-      per confermare che le CTA tornano visibili e che login/register
-      rispondono (200).
-- [ ] **Se area riservata ripristinata su NUOVO subdomain**:
-      aggiornare `PUBLIC_AUTH_LOGIN_URL` e `PUBLIC_AUTH_REGISTER_URL`
-      nelle env Cloudflare Pages (Production + Preview) **e** in `.env`
-      locale + `.env.example`. Poi `auth.enabled: true`, commit, push.
-      Smoke test come sopra.
-- [ ] **Se Uniacque conferma dismissione definitiva dell'area riservata**:
-      decidere con Giulia Vaini se rimuovere permanentemente la sezione
-      `AuthCtaCard` + flag + env vars, oppure sostituire la CTA con un
-      link al form contatti homepage (`/#contatti`).
-- [ ] **Follow-up a Giulia Vaini**: confermarle che la segnalazione è
-      stata girata al team IT Uniacque (mail del 2026-12-01) e che le
-      CTA sono già nascoste in produzione. Da fare appena la prossima
-      sessione inizia, prima di aspettare la risposta Uniacque.
-
-**File toccati dal fix CTA (per orientamento prossima sessione):**
-- `src/data/site.ts` — flag `auth.enabled`
-- `src/components/blocks/AuthCtaCard.astro` — gate sul flag
-- `src/pages/area-didattica.astro` — wrapper condizionato
-- `src/layouts/ProgramLayout.astro` — var `showAuthCard`
+**File toccati dal nuovo flusso (per orientamento prossima sessione):**
+- `src/data/province.ts` — dataset 107 province italiane (sigla + nome)
+- `src/lib/authGate.ts` — utility `readGate` / `writeGate` / `clearGate`
+- `src/pages/area-didattica/registrati.astro` — form + submit CRM
+- `src/pages/area-didattica/risorse.astro` — gate check + sezioni placeholder
+- `src/pages/area-didattica.astro` — landing semplificata, rimosso gate inline
+- `src/data/site.ts` — `auth.enabled: true`, URL interni
+- `src/components/blocks/CtaPair.astro` — `external` condizionale sull'href
+- `.env.example` + `src/env.d.ts` — rimossi `PUBLIC_AUTH_LOGIN_URL/REGISTER_URL`
 
 ---
 
@@ -59,8 +64,8 @@ il sito è pienamente operativo per il resto.
 
 - [ ] **Smoke test end-to-end** su `https://educational.uniacque.bg.it`:
       home, form contatti (verifica arrivo mail su `educational@uniacque.bg.it`
-      via Resend + copia su CRM Skillherz), 2-3 pagine programma, Area
-      Didattica con `?auth=1`, 404
+      via Resend + copia su CRM Skillherz), 2-3 pagine programma, flusso
+      registrazione area didattica (compilazione → gate → risorse), 404
 - [ ] **Verifica `sitemap.xml` + canonical URL** puntino a
       `https://educational.uniacque.bg.it` dopo il prossimo deploy
 - [ ] **Invio Draft #1b** ad Andrea Gamba (conferma go-live + chiusura

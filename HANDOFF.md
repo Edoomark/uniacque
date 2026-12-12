@@ -268,6 +268,45 @@ Marco
 
 ---
 
+## Rework area riservata — flusso interno *(2026-12-12)*
+
+Giulia ha deciso di **non riaccendere l'area Wix**: ricreiamo il flusso
+registrazione dentro il sito, agganciato al CRM Skillherz in sviluppo.
+Antonio Sarti Deponti non viene coinvolto, decisione interna Edoomark.
+
+**Cosa è stato fatto:**
+- Nuovo form registrazione a `/area-didattica/registrati/` con 7 campi
+  (Nome, Cognome, email, cellulare, provincia dropdown 107 italiane,
+  consenso privacy obbligatorio, consenso marketing sì/no non vincolante
+  per GDPR art. 7.4).
+- Pagina risorse protetta a `/area-didattica/risorse/` con gate
+  client-side (localStorage `uniacque_auth_v3`, TTL 90 giorni) e 5
+  sezioni placeholder in attesa dei materiali.
+- Submit al worker Skillherz esistente
+  (`https://skillherz-crm.sviluppo-4bd.workers.dev/v1/submit`,
+  `campagna: 'Registrazione Area Riservata Uniacque'`,
+  `consenso_versione: 'v1-registrazioneuniacque'`).
+- Flag `auth.enabled: true` con URL interni. Rimosse env
+  `PUBLIC_AUTH_LOGIN_URL` / `PUBLIC_AUTH_REGISTER_URL`.
+
+**Cosa resta aperto:**
+- **Materiali risorse**: Giulia (10 dic) propone stagista Edoomark per
+  scaricare i contenuti dall'editor Wix (CTA Modifica → "Sezione
+  didattiche pagina") e organizzarli in cartelle per sezione.
+  Al ricevimento: PDF e video brevi su R2 (`uniacque-scuole-assets`),
+  video lunghi su Cloudflare Stream. Popolare `risorse.astro`
+  sostituendo i placeholder.
+- **Deduplica CRM**: da aggiungere quando il worker Skillherz esporrà
+  upsert by email (per ora duplicati accettati, costo marginale).
+- **Prod key Skillherz**: switchare da `pub_test_*` a chiave di
+  produzione quando l'app CRM va live.
+
+Il draft #3 inviato a `supporto.sistemistico@uniacque.bg.it` resta
+senza risposta ma non è più bloccante: il nuovo flusso non dipende da
+loro.
+
+---
+
 ## Draft #2 — Email di handoff a Giulia Vaini
 
 > Da inviare **solo dopo** la chiusura di tutti i punti tecnici

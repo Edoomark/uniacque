@@ -1,0 +1,117 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/ui/Container.astro';
+import HeroCard from '@components/blocks/HeroCard.astro';
+import Button from '@components/ui/Button.astro';
+
+const title = 'Risorse area didattica';
+const description =
+  'Materiali didattici Uniacque: schede, laboratori, esperimenti, approfondimenti e video delle settimane di Formazione Scuola-Lavoro.';
+
+const sezioni = [
+  {
+    title: 'Approfondimenti',
+    description: 'Infografiche, dossier e illustrazioni per preparare le lezioni.',
+    icon: '/illustrations/doc.png',
+  },
+  {
+    title: 'Giochi',
+    description: 'Attività ludiche da proporre in classe o a casa.',
+    icon: '/illustrations/roboto.png',
+  },
+  {
+    title: 'Laboratori',
+    description: 'Materiali educativi per attività di laboratorio in classe o a casa.',
+    icon: '/illustrations/laboratory.png',
+  },
+  {
+    title: 'Esperimenti',
+    description: 'Video-esperimenti e guide per ricreare prove scientifiche sull\u2019acqua.',
+    icon: '/illustrations/design-science.png',
+  },
+  {
+    title: 'Pillole',
+    description: 'Le settimane di FSL raccontate dai ragazzi ai ragazzi.',
+    icon: '/illustrations/vr.png',
+  },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <div data-gate-guard hidden>
+    <HeroCard
+      title="Risorse didattiche"
+      eyebrow="Area riservata"
+      illustration="/illustrations/mc-eolica.png"
+    />
+
+    <section class="py-14 sm:py-20 bg-accent-cloud">
+      <Container size="lg">
+        <article class="relative rounded-card bg-white p-8 sm:p-12 shadow-lg ring-1 ring-accent/30 prose prose-lg max-w-none">
+          <p>
+            In questa pagina trovi i nostri <strong>contenuti didattici</strong>,
+            pensati per <strong>supportare la preparazione delle lezioni</strong>
+            e <strong>approfondire i principali temi legati al ciclo dell'acqua</strong>.
+          </p>
+          <p>
+            Attraverso video e materiali di approfondimento, gli studenti scoprono
+            il percorso che l'acqua compie prima di arrivare nelle nostre case: dove
+            nasce, come viene raccolta, resa potabile e distribuita.
+          </p>
+          <p>
+            Esplora le risorse, suddivise per tipologia.
+          </p>
+        </article>
+      </Container>
+    </section>
+
+    <section class="bg-accent-cloud pb-20">
+      <Container size="lg">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {sezioni.map((s) => (
+            <article class="group relative flex flex-col items-start gap-5 rounded-card bg-white p-7 shadow-sm ring-1 ring-accent/40">
+              <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-primary/10">
+                <img
+                  src={s.icon}
+                  alt=""
+                  class="h-11 w-11 object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <div>
+                <h3 class="font-display text-xl font-bold text-primary">{s.title}</h3>
+                <p class="mt-2 text-ink-soft leading-relaxed">{s.description}</p>
+                <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-cloud px-3 py-1 text-xs font-medium text-primary">
+                  In caricamento
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p class="mt-10 text-center text-sm text-ink-soft">
+          I materiali verranno pubblicati progressivamente. Torna presto per i nuovi contenuti.
+        </p>
+
+        <div class="mt-6 flex justify-center">
+          <Button href="/area-didattica" variant="ghost" size="sm">
+            Torna all'area didattica
+          </Button>
+        </div>
+      </Container>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { readGate } from '@lib/authGate';
+
+  const guard = document.querySelector<HTMLElement>('[data-gate-guard]');
+
+  if (!readGate().valid) {
+    window.location.replace('/area-didattica/registrati');
+  } else if (guard) {
+    guard.hidden = false;
+  }
+</script>

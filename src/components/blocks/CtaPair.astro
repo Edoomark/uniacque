@@ -18,13 +18,15 @@ const {
 
 const loginVariant = onDark ? 'primary-on-dark' : 'primary';
 const registerVariant = onDark ? 'secondary-on-dark' : 'secondary';
+
+const isExternal = (href: string) => /^https?:\/\//i.test(href);
 ---
 
 <div class={`flex flex-wrap gap-3 ${className}`}>
-  <Button href={auth.login} variant={loginVariant} external>
+  <Button href={auth.login} variant={loginVariant} external={isExternal(auth.login)}>
     {loginLabel}
   </Button>
-  <Button href={auth.register} variant={registerVariant} external>
+  <Button href={auth.register} variant={registerVariant} external={isExternal(auth.register)}>
     {registerLabel}
   </Button>
 </div>
