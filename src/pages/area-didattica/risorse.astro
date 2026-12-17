@@ -3,51 +3,167 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import Container from '@components/ui/Container.astro';
 import HeroCard from '@components/blocks/HeroCard.astro';
 import Button from '@components/ui/Button.astro';
+import Gallery from '@components/blocks/Gallery.astro';
+import VideoGallery from '@components/blocks/VideoGallery.astro';
+import { r2Url } from '@lib/r2';
 
 const title = 'Risorse area didattica';
 const description =
-  'Materiali didattici Uniacque: schede, laboratori, esperimenti, approfondimenti e video delle settimane di Formazione Scuola-Lavoro.';
+  "Materiali didattici Uniacque: schede, giochi, laboratori, esperimenti, pillole e WaterWeek 2026.";
 
-const sezioni = [
-  {
-    title: 'Approfondimenti',
-    description: 'Infografiche, dossier e illustrazioni per preparare le lezioni.',
-    icon: '/illustrations/doc.png',
-  },
-  {
-    title: 'Giochi',
-    description: 'Attività ludiche da proporre in classe o a casa.',
-    icon: '/illustrations/roboto.png',
-  },
-  {
-    title: 'Laboratori',
-    description: 'Materiali educativi per attività di laboratorio in classe o a casa.',
-    icon: '/illustrations/laboratory.png',
-  },
-  {
-    title: 'Esperimenti',
-    description: 'Video-esperimenti e guide per ricreare prove scientifiche sull\u2019acqua.',
-    icon: '/illustrations/design-science.png',
-  },
-  {
-    title: 'Pillole',
-    description: 'Le settimane di FSL raccontate dai ragazzi ai ragazzi.',
-    icon: '/illustrations/vr.png',
-  },
+const BASE = 'Sezione Educational/Area Didattica';
+
+type PdfItem = { title: string; file: string };
+type YtItem = { title: string; id: string };
+
+const schede: PdfItem[] = [
+  { title: 'Infografica sistema idrico integrato', file: '' },
+  { title: "Infografica ciclo dell'acqua", file: '' },
+  { title: 'Impianto di depurazione', file: '' },
+  { title: "Azioni per l'utilizzo consapevole", file: '' },
+  { title: "L'uomo e l'acqua", file: '' },
+  { title: 'Fase di distribuzione', file: '' },
 ];
+
+const giochi: PdfItem[] = [
+  { title: "Cruciverba sull'acqua", file: '' },
+  { title: "Ciclo dell'acqua", file: '' },
+  { title: 'Impianto di depurazione', file: '' },
+  { title: 'Passaggi di stato', file: '' },
+  { title: 'Trova le parole — acqua', file: '' },
+  { title: 'Trova le parole — mare', file: '' },
+  { title: 'Sudoku', file: '' },
+  { title: 'Sistema idrico integrato', file: '' },
+  { title: 'Unisci i puntini', file: '' },
+  { title: "Quiz sull'acqua", file: '' },
+];
+
+const laboratori: PdfItem[] = [
+  { title: "Laboratorio sull'inquinamento", file: `${BASE}/laboratori/inquinamento.pdf` },
+  { title: 'Laboratorio per la scuola primaria', file: `${BASE}/laboratori/laboratorio-scuola-primaria.pdf` },
+  { title: 'Laboratorio per la scuola secondaria', file: `${BASE}/laboratori/laboratorio-scuola-secondaria.pdf` },
+  { title: "Utilizzo dell'acqua", file: '' },
+  { title: "La forza invisibile dell'acqua", file: `${BASE}/laboratori/la-forza-invisibile-dellacqua.pdf` },
+  { title: 'Missione acqua pulita', file: `${BASE}/laboratori/missione-acqua-pulita.pdf` },
+  { title: 'Alla scoperta del sistema idrico integrato', file: `${BASE}/laboratori/alla-scoperta-sistema-idrico-integrato.pdf` },
+];
+
+const esperimenti: YtItem[] = [
+  { title: 'Come scaricare la bolletta online', id: 'KEEyw7tqICE' },
+  { title: "Come creare energia pulita dell'acqua", id: 'inWCiGPJjwM' },
+  { title: "Cosa è la densità dell'acqua", id: 'EWQRsQlr-DI' },
+  { title: "Le conseguenze della deforestazione sull'acqua potabile", id: '4AiTVWksJWE' },
+  { title: 'Quanta acqua consumano i cibi che mangiamo?', id: 'z9V1GjMfIF4' },
+  { title: 'I vasi comunicanti', id: 'c5HTh_QhqLI' },
+  { title: "Il ciclo naturale dell'acqua", id: 'K5F8Z4DG_-A' },
+  { title: "Cosa c'è dentro l'acqua che beviamo?", id: 'XMQgxdWQi5Y' },
+];
+
+// Pillole: 35 video YouTube raggruppati per serie
+const pilloleCheLezione: YtItem[] = [
+  { title: "Che lezione — utilizzo consapevole dell'acqua", id: 'GDKKv6aCgZw' },
+  { title: "Che lezione — Importanza dell'acqua", id: 'swXGrRifrSc' },
+  { title: 'Che lezione — Smart meter di Uniacque', id: 'G_XF6cUmnR4' },
+  { title: 'Che lezione — Come leggere una bolletta', id: '1WVtbGeL9XQ' },
+  { title: 'Che lezione — I lavori in corso sul depuratore', id: '9mvDXn70WhQ' },
+];
+
+const pilloleSII: YtItem[] = [
+  { title: 'Servizio idrico integrato — Come funziona?', id: 'r_2kyPoDijc' },
+  { title: "Servizio idrico integrato — Che cos'è?", id: 'SYzP9Da8tqM' },
+  { title: "Come funziona il SII? Il ciclo dell'acqua", id: 'AccPm6lx0aw' },
+  { title: "Come funziona il SII? Le fasi del ciclo dell'acqua", id: 'P4COv2o54ZU' },
+  { title: 'Come funziona il SII? La sorgente Nossana', id: 'cipRSsp-yMc' },
+  { title: 'Come funziona il SII? La fase di captazione', id: 'aJukwrXVbUY' },
+  { title: 'Come funziona il SII? La fase di accumulo e adduzione', id: 'yuPmg9wWaIg' },
+  { title: 'Come funziona il SII? La fase di depurazione', id: 'kku0McaIpEY' },
+  { title: 'Come funziona il SII? La fase di raccolta delle acque reflue', id: 'KTVJ9Ysro38' },
+  { title: 'Come funziona il SII? La fase di potabilizzazione', id: 'HedcfGnSlZo' },
+  { title: "Come funziona il SII? La fase di distribuzione dell'acqua", id: '7fJM1wQoBFw' },
+  { title: "SII — L'itinerario dell'acqua di Bergamo", id: 'i7ZD4qM6T8s' },
+  { title: 'SII — La sorgente Nossana', id: 'O7uRbYB480E' },
+];
+
+const pilloleDepuratore: YtItem[] = [
+  { title: 'Come funziona un impianto di depurazione? Grigliatura', id: '73CDTE1vy64' },
+  { title: 'Come funziona un impianto di depurazione? Sollevamento', id: 'nsAA1n2thMM' },
+  { title: 'Come funziona un impianto di depurazione? Denitrificazione', id: 'KnCEAcrycrI' },
+  { title: 'Come funziona un impianto di depurazione? Ossidazione e nitrificazione', id: 'YLIJP_1I9wg' },
+  { title: 'Come funziona un impianto di depurazione? Sedimentazione secondaria', id: 'cDZaEd75yPc' },
+  { title: 'Come funziona un impianto di depurazione? Disinfezione', id: 'R8PGDVlioF8' },
+  { title: 'Come funziona un impianto di depurazione? Ozonizzazione', id: 'KRHqLrSQzmI' },
+  { title: 'Come funziona un impianto di depurazione? Dissabbiatura e disoleatura', id: 'ld-4KQ-_bds' },
+];
+
+const pilloleValore: YtItem[] = [
+  { title: "Valore dell'acqua — L'acqua e l'alimentazione", id: 'bFHZcn38zHc' },
+  { title: "Valore dell'acqua — L'acqua e l'arte", id: '0mj7NmAhq8k' },
+  { title: "Valore dell'acqua — Professioni che hanno a che fare con l'acqua", id: 'ebHjjeTXJ5s' },
+  { title: "Valore dell'acqua — L'acqua e la salute", id: 'I68paym2pu4' },
+  { title: "Valore dell'acqua — Risparmiare l'acqua", id: '0Op19Q58uEU' },
+  { title: "Valore dell'acqua — La siccità", id: 'fY19VgHyu7s' },
+];
+
+const pilloleVarie: YtItem[] = [
+  { title: "Come si purifica l'acqua?", id: 'U1xgHu7UWLs' },
+  { title: "Cosa è l'agenda 2030?", id: 'GZx0uAvTABs' },
+  { title: "Ciclo dell'acqua — I diversi stati dell'acqua", id: 'nk6swfpjf1g' },
+];
+
+const pilloleGroups = [
+  { heading: 'Che lezione', items: pilloleCheLezione },
+  { heading: 'Servizio idrico integrato', items: pilloleSII },
+  { heading: 'Impianto di depurazione — le fasi', items: pilloleDepuratore },
+  { heading: "Valore dell'acqua", items: pilloleValore },
+  { heading: 'Altre pillole', items: pilloleVarie },
+];
+
+// WaterWeek 2026 — 18 video, 6 istituti × 3 formati
+const waterWeek: YtItem[] = [
+  { title: 'Backstage — Liceo G. Galilei', id: '5EGhuwTeL5Y' },
+  { title: 'Reality — Liceo G. Galilei', id: 'oiS9JhSONPA' },
+  { title: 'Che spot — Liceo G. Galilei', id: 'KtG6aJQ8o5g' },
+  { title: 'Backstage — ISS Fantoni', id: 'yhaMo-u_DBA' },
+  { title: 'Reality — ISS Fantoni', id: 'k7Vdg2bJdrY' },
+  { title: 'Che spot — ISS Fantoni', id: 'FvA6mOqiwAQ' },
+  { title: 'Backstage — ISS Don Milani', id: 'bdSLlN_ZXtE' },
+  { title: 'Reality — ISS Don Milani', id: '8YkJnLqWqkc' },
+  { title: 'Che spot — ISS Don Milani', id: 'GJlZFFwx8hA' },
+  { title: 'Backstage — ISS S. Weil', id: 'nifc2fciaTc' },
+  { title: 'Reality — ISS S. Weil', id: 'EcZkN6LAIEA' },
+  { title: 'Che spot — ISS S. Weil', id: 'yQz0Ku1WKOk' },
+  { title: 'Backstage — ISS E. Majorana', id: 'IbwgaKfKRtQ' },
+  { title: 'Reality — ISS E. Majorana', id: 'BeX_NclOuSQ' },
+  { title: 'Che spot — ISS E. Majorana', id: 'EcQgbFk5sf4' },
+  { title: 'Backstage — IT G. Quarenghi', id: 'XdFik1F_w4U' },
+  { title: 'Reality — IT G. Quarenghi', id: 'klnj1XaHE1c' },
+  { title: 'Che spot — IT G. Quarenghi', id: 'ZFiBK3M5uYQ' },
+];
+
+const galleryImages = Array.from({ length: 82 }, (_, i) => {
+  const num = String(i + 1).padStart(2, '0');
+  return {
+    src: `${BASE}/foto-gallery/gallery-${num}.jpg`,
+    alt: `Area didattica Uniacque — foto ${num}`,
+  };
+});
+
+const pdfHref = (f: string) => (f ? r2Url(f) : '');
+const toVideo = (v: YtItem) => ({ kind: 'youtube' as const, src: v.id, alt: v.title });
 ---
 
 <BaseLayout title={title} description={description}>
   <div data-gate-guard hidden>
     <HeroCard
-      title="Risorse didattiche"
+      title="Area Didattica"
       eyebrow="Area riservata"
+      intro="I nostri contenuti didattici per preparare le lezioni e approfondire i temi del ciclo dell'acqua."
       illustration="/illustrations/mc-eolica.png"
     />
 
     <section class="py-14 sm:py-20 bg-accent-cloud">
       <Container size="lg">
-        <article class="relative rounded-card bg-white p-8 sm:p-12 shadow-lg ring-1 ring-accent/30 prose prose-lg max-w-none">
+        <article class="rounded-card bg-white p-8 sm:p-12 shadow-lg ring-1 ring-accent/30 prose prose-lg max-w-none">
           <p>
             In questa pagina trovi i nostri <strong>contenuti didattici</strong>,
             pensati per <strong>supportare la preparazione delle lezioni</strong>
@@ -58,43 +174,156 @@ const sezioni = [
             il percorso che l'acqua compie prima di arrivare nelle nostre case: dove
             nasce, come viene raccolta, resa potabile e distribuita.
           </p>
-          <p>
-            Esplora le risorse, suddivise per tipologia.
-          </p>
+          <p>Esplora le risorse, suddivise per tipologia.</p>
         </article>
       </Container>
     </section>
 
-    <section class="bg-accent-cloud pb-20">
+    <!-- SCHEDE DIDATTICHE -->
+    <section class="bg-accent-cloud pb-14">
       <Container size="lg">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {sezioni.map((s) => (
-            <article class="group relative flex flex-col items-start gap-5 rounded-card bg-white p-7 shadow-sm ring-1 ring-accent/40">
-              <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-primary/10">
-                <img
-                  src={s.icon}
-                  alt=""
-                  class="h-11 w-11 object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <div>
-                <h3 class="font-display text-xl font-bold text-primary">{s.title}</h3>
-                <p class="mt-2 text-ink-soft leading-relaxed">{s.description}</p>
-                <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-cloud px-3 py-1 text-xs font-medium text-primary">
-                  In caricamento
-                </p>
-              </div>
-            </article>
+        <header class="mb-6 flex items-center gap-4">
+          <img src="/illustrations/doc.png" alt="" class="h-14 w-14 object-contain" loading="lazy" decoding="async" />
+          <div>
+            <h2 class="font-display text-2xl font-bold text-primary">Schede didattiche</h2>
+            <p class="text-ink-soft text-sm">Approfondimenti: infografiche e illustrazioni per preparare le lezioni.</p>
+          </div>
+        </header>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          {schede.map((s) => (
+            <li class="flex items-center justify-between gap-4 rounded-box bg-white p-4 ring-1 ring-accent/30">
+              <span class="text-ink">{s.title}</span>
+              {s.file ? (
+                <Button href={pdfHref(s.file)} variant="ghost" size="sm" external>Scarica PDF</Button>
+              ) : (
+                <span class="text-xs rounded-full bg-accent-cloud px-3 py-1 text-primary">in arrivo</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+
+    <!-- ATTIVITA DIDATTICHE -->
+    <section class="bg-accent-cloud pb-14">
+      <Container size="lg">
+        <header class="mb-6 flex items-center gap-4">
+          <img src="/illustrations/roboto.png" alt="" class="h-14 w-14 object-contain" loading="lazy" decoding="async" />
+          <div>
+            <h2 class="font-display text-2xl font-bold text-primary">Attività didattiche</h2>
+            <p class="text-ink-soft text-sm">Giochi e laboratori da proporre in classe o a casa.</p>
+          </div>
+        </header>
+
+        <div class="grid gap-8 lg:grid-cols-2">
+          <article class="rounded-card bg-white p-6 ring-1 ring-accent/30">
+            <h3 class="font-display text-xl font-bold text-primary mb-4">Giochi</h3>
+            <ul class="divide-y divide-accent/20">
+              {giochi.map((g) => (
+                <li class="flex items-center justify-between gap-4 py-3">
+                  <span>{g.title}</span>
+                  {g.file ? (
+                    <Button href={pdfHref(g.file)} variant="ghost" size="sm" external>PDF</Button>
+                  ) : (
+                    <span class="text-xs text-ink-soft">in arrivo</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="rounded-card bg-white p-6 ring-1 ring-accent/30">
+            <h3 class="font-display text-xl font-bold text-primary mb-4">Laboratori</h3>
+            <ul class="divide-y divide-accent/20">
+              {laboratori.map((l) => (
+                <li class="flex items-center justify-between gap-4 py-3">
+                  <span>{l.title}</span>
+                  {l.file ? (
+                    <Button href={pdfHref(l.file)} variant="ghost" size="sm" external>PDF</Button>
+                  ) : (
+                    <span class="text-xs text-ink-soft">in arrivo</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      </Container>
+    </section>
+
+    <!-- ESPERIMENTI -->
+    <section class="bg-accent-cloud pb-14">
+      <Container size="lg">
+        <header class="mb-6 flex items-center gap-4">
+          <img src="/illustrations/design-science.png" alt="" class="h-14 w-14 object-contain" loading="lazy" decoding="async" />
+          <div>
+            <h2 class="font-display text-2xl font-bold text-primary">Esperimenti</h2>
+            <p class="text-ink-soft text-sm">Video-esperimenti e guide per ricreare prove scientifiche sull'acqua.</p>
+          </div>
+        </header>
+        <VideoGallery columns={3} videos={esperimenti.map(toVideo)} />
+      </Container>
+    </section>
+
+    <!-- PILLOLE -->
+    <section class="bg-accent-cloud pb-14">
+      <Container size="lg">
+        <header class="mb-6 flex items-center gap-4">
+          <img src="/illustrations/vr.png" alt="" class="h-14 w-14 object-contain" loading="lazy" decoding="async" />
+          <div>
+            <h2 class="font-display text-2xl font-bold text-primary">Pillole</h2>
+            <p class="text-ink-soft text-sm">Brevi contenuti video per approfondire il servizio idrico integrato e il valore dell'acqua.</p>
+          </div>
+        </header>
+        <div class="space-y-10">
+          {pilloleGroups.map((g) => (
+            <div>
+              <h3 class="font-display text-lg font-bold text-primary mb-4">{g.heading}</h3>
+              <VideoGallery columns={3} videos={g.items.map(toVideo)} />
+            </div>
           ))}
         </div>
+      </Container>
+    </section>
 
-        <p class="mt-10 text-center text-sm text-ink-soft">
-          I materiali verranno pubblicati progressivamente. Torna presto per i nuovi contenuti.
-        </p>
+    <!-- WATERWEEK 2026 -->
+    <section class="bg-accent-cloud pb-14">
+      <Container size="lg">
+        <header class="mb-6">
+          <h2 class="font-display text-2xl font-bold text-primary">WaterWeek 2026</h2>
+          <p class="text-ink-soft text-sm">Backstage, reality e spot realizzati dagli studenti dei sei istituti partecipanti.</p>
+        </header>
+        <VideoGallery columns={3} videos={waterWeek.map(toVideo)} />
+      </Container>
+    </section>
 
-        <div class="mt-6 flex justify-center">
+    <!-- FOTO GALLERY -->
+    <section class="bg-accent-cloud pb-14">
+      <Container size="lg">
+        <header class="mb-6">
+          <h2 class="font-display text-2xl font-bold text-primary">Foto gallery</h2>
+          <p class="text-ink-soft text-sm">Scatti dalle attività Uniacque Educational.</p>
+        </header>
+        <Gallery images={galleryImages} columns={4} />
+      </Container>
+    </section>
+
+    <!-- CTA -->
+    <section class="bg-accent-cloud pb-20">
+      <Container size="lg">
+        <article class="rounded-card bg-primary p-8 sm:p-12 text-center text-white">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold">
+            I contenuti didattici sono sempre in costruzione
+          </h2>
+          <p class="mt-3 text-white/90">
+            Hai un suggerimento o un'idea per noi? Scrivici le tue proposte.
+          </p>
+          <div class="mt-6 flex justify-center">
+            <Button href="/#contatti" variant="secondary-on-dark">Invia le tue proposte</Button>
+          </div>
+        </article>
+
+        <div class="mt-8 flex justify-center">
           <Button href="/area-didattica" variant="ghost" size="sm">
             Torna all'area didattica
           </Button>
@@ -106,9 +335,7 @@ const sezioni = [
 
 <script>
   import { readGate } from '@lib/authGate';
-
   const guard = document.querySelector<HTMLElement>('[data-gate-guard]');
-
   if (!readGate().valid) {
     window.location.replace('/area-didattica/registrati');
   } else if (guard) {
